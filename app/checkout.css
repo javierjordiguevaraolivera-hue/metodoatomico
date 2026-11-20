@@ -102,3 +102,7 @@
 .ck-brands.has-brand > span{opacity:.25}
 .ck-brands.has-brand > span.on{opacity:1;transform:scale(1.08)}
 .ck-hint{font-size:12px;color:#AEA3D3;margin-top:2px}
+
+/* Aceptación de términos al pagar (se abre en otra pestaña para no perder el pago) */
+.ck-legal{margin:10px 0 0;color:#9A8FC4;font-size:12px;line-height:1.45;text-align:center}
+.ck-legal a{color:#D2C9EE;text-decoration:underline;text-underline-offset:2px}

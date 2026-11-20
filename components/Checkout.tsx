@@ -369,6 +369,7 @@ export default function Checkout() {
             <li><Icon name="lock" /> Datos cifrados por dLocal Go</li>
           </ul>
           <div className="ck-note">El cobro se hace en tu moneda local si aplica.</div>
+          <p className="ck-legal">Al pagar aceptas los <a href="/terminos-y-condiciones" target="_blank" rel="noopener">Términos y condiciones</a> y la <a href="/garantia-y-reembolsos" target="_blank" rel="noopener">Política de garantía y reembolsos</a>.</p>
         </div>
       </div>
     </div>

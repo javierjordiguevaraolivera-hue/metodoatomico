@@ -8,6 +8,7 @@ export const LEGAL_LINKS = [
   { href: "/garantia-y-reembolsos", label: "Garantía y reembolsos" },
   { href: "/terminos", label: "Términos" },
   { href: "/privacidad", label: "Privacidad" },
+  { href: "/informacion-legal", label: "Información legal y contacto" },
 ];
 
 export default function LegalPage({ slug, title }: { slug: string; title: string }) {

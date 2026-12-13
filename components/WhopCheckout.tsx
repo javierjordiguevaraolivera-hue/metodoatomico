@@ -9,13 +9,13 @@ import Icon from "./Icon";
 // El formulario de pago lo dibuja Whop dentro de su marco: aquí solo va el resumen y el contenedor.
 const SCRIPT = "https://cdn.whop.com/elements/amber/elements.js";
 
-type Handle = { create: (k: "checkout") => { mount: (target: string | HTMLElement) => void }; destroy: () => void };
+export type Handle = { create: (k: "checkout") => { mount: (target: string | HTMLElement) => void }; destroy: () => void };
 declare global {
   interface Window { WhopElements?: (o?: Record<string, unknown>) => { checkout: { create: (o: Record<string, unknown>) => Handle } } }
 }
 
 let scriptPromise: Promise<void> | null = null;
-function loadScript() {
+export function loadScript() {
   if (window.WhopElements) return Promise.resolve();
   if (!scriptPromise) {
     scriptPromise = new Promise((res, rej) => {

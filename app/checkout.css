@@ -106,3 +106,11 @@
 /* Aceptación de términos al pagar (se abre en otra pestaña para no perder el pago) */
 .ck-legal{margin:10px 0 0;color:#9A8FC4;font-size:12px;line-height:1.45;text-align:center}
 .ck-legal a{color:#D2C9EE;text-decoration:underline;text-underline-offset:2px}
+
+/* Checkout de Whop en la página principal (mismas reglas que /us e /india) */
+.ck-panel.wc-panel { display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 700px) { .ck-panel.wc-panel { width: 560px; max-width: 560px; } }
+.wc-body { padding: 0; }
+.wc-frame { min-height: 120px; }
+.wc-msg { display: flex; align-items: center; gap: 10px; padding: 18px 0; color: #D2C9EE; font-size: 15px; line-height: 1.5; }
+.wc-fine { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 0; color: #9A8FC4; font-size: 13px; }

@@ -42,7 +42,7 @@ export function trackMarketPurchase(paymentId: string, value: number, currency: 
 }
 
 // Cookies que sirven para atribuir la venta: viajan en la metadata del pago de Whop hasta el webhook.
-export function attributionMetadata(m: Market) {
+export function attributionMetadata(m: Pick<Market, "id"> | { id: string }) {
   const c = (n: string) => document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]+)`))?.[1];
   const md: Record<string, string> = { market: m.id, vid: visitorId() };
   const fbp = c("_fbp"), fbc = c("_fbc"), ttp = c("_ttp"), ttclid = c("ma_ttclid");

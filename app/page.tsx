@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import Script from "next/script";
-import Checkout from "@/components/Checkout";
+import HomeWhopCheckout from "@/components/HomeWhopCheckout";
 import Pixels from "@/components/Pixels";
 
 // La landing es el HTML original de ATOM convertido (content/landing.html) con sus dos scripts:
@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <>
       <div dangerouslySetInnerHTML={{ __html: landing }} />
-      <Checkout />
+      <HomeWhopCheckout />
       <Pixels viewContentOnScroll />
       <Script src="/landing/runtime.js" strategy="afterInteractive" />
       <Script src="/landing/fx.js" type="module" strategy="afterInteractive" />

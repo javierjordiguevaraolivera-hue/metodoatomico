@@ -16,4 +16,6 @@ export const DLOCALGO_SDK_URL = DLOCALGO_LIVE
 
 // Whop: checkout de la página principal (Latam y resto del mundo) desde que dLocal Go cerró la cuenta.
 // Si todavía no hay plan propio, usa el de /us (mismo precio, $25 USD).
-export const WHOP_PLAN_HOME = process.env.NEXT_PUBLIC_WHOP_PLAN_LATAM || process.env.NEXT_PUBLIC_WHOP_PLAN_US || "";
+const planOrEmpty = (v?: string) => (v && /^plan_[A-Za-z0-9]+$/.test(v.trim()) ? v.trim() : "");
+// Solo se acepta un ID de plan ("plan_…"); un ID de producto ("prod_…") rompe el checkout.
+export const WHOP_PLAN_HOME = planOrEmpty(process.env.NEXT_PUBLIC_WHOP_PLAN_LATAM) || planOrEmpty(process.env.NEXT_PUBLIC_WHOP_PLAN_US);

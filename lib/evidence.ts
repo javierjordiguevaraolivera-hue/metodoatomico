@@ -60,12 +60,24 @@ export async function evidencePurchase(p: WhopPayment, site: string, extra: Reco
       billing_country: p.billing_address?.country || null,
       market: p.metadata?.market || null,
       visitor_id: p.metadata?.vid || null,
+      // fbclid/fbc, fbp, ttclid, ttp, utm…: lo que el checkout mandó a Whop desde el navegador del comprador.
+      attribution: p.metadata ?? {},
       consent_text: CONSENT_TEXT,
       terms_url: `${site}/terminos-y-condiciones`,
       refund_policy_url: `${site}/garantia-y-reembolsos`,
       site_version: siteVersion(),
       ...extra,
     },
+  });
+}
+
+// Respuesta de Meta y TikTok al Purchase del servidor: prueba de que la conversión se envió (o por qué falló).
+export async function evidenceConversion(p: WhopPayment, results: Record<string, unknown>) {
+  await evidence({
+    email: p.customer_email?.trim().toLowerCase() || "sin-correo",
+    kind: "conversion_sent",
+    payment_id: p.id,
+    detail: { event_id: `purchase_${p.id}`, sent_at: new Date().toISOString(), attribution: p.metadata ?? {}, ...results },
   });
 }
 

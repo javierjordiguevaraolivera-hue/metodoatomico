@@ -2,7 +2,7 @@ import { sendEmail } from "./brevo";
 import { CURRENCY, PRICE_USD, PRODUCT_NAME } from "./config";
 import { welcomeEmail } from "./emails";
 import { type Person, sendMetaEvent } from "./meta";
-import { evidencePurchase, evidenceWelcome } from "./evidence";
+import { evidenceConversion, evidencePurchase, evidenceWelcome } from "./evidence";
 import { claimWelcome, releaseWelcome, saveCustomer, saveOrder } from "./supabase";
 import { sendTikTokEvent } from "./tiktok";
 import type { WhopPayment } from "./whop";
@@ -73,8 +73,10 @@ export async function trackHomeWhopPurchase(p: WhopPayment, site: string, browse
   };
   const id = `purchase_${p.id}`;
   const sourceUrl = `${site}/gracias`;
-  await Promise.all([
+  const [meta, tiktok] = await Promise.all([
     sendMetaEvent({ name: "Purchase", id, sourceUrl, person, customData: { value: PRICE_USD, currency: CURRENCY, content_name: PRODUCT_NAME, content_type: "product", order_id: p.id } }),
     sendTikTokEvent({ name: "CompletePayment", id, sourceUrl, person, value: PRICE_USD, currency: CURRENCY, contentName: PRODUCT_NAME }),
   ]);
+  await evidenceConversion(p, { meta, tiktok, market: "home" });
+  return { meta, tiktok };
 }

@@ -113,10 +113,11 @@ export async function sendMetaEvent(e: {
       body: JSON.stringify(body),
       cache: "no-store",
     });
-    if (!res.ok) console.error("Meta CAPI", e.name, res.status, await res.text());
-    return { ok: res.ok };
+    const text = await res.text();
+    if (!res.ok) console.error("Meta CAPI", e.name, res.status, text);
+    return { ok: res.ok, status: res.status, response: text.slice(0, 500) };
   } catch (err) {
     console.error("Meta CAPI", e.name, err);
-    return { ok: false };
+    return { ok: false, response: String(err).slice(0, 300) };
   }
 }

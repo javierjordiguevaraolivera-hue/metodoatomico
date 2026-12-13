@@ -56,9 +56,9 @@ export async function sendTikTokEvent(e: {
     // TikTok responde 200 aunque haya error; el resultado real viene en "code" (0 = bien).
     const ok = res.ok && JSON.parse(text || "{}").code === 0;
     if (!ok) console.error("TikTok Events API", e.name, res.status, text.slice(0, 300));
-    return { ok };
+    return { ok, status: res.status, response: text.slice(0, 500) };
   } catch (err) {
     console.error("TikTok Events API", e.name, err);
-    return { ok: false };
+    return { ok: false, response: String(err).slice(0, 300) };
   }
 }

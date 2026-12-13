@@ -3,7 +3,7 @@ import { sendEmail } from "./brevo";
 import { marketWelcomeEmail } from "./emails-market";
 import { localize, MARKETS, type Market, type MarketId, serverKeys } from "./markets";
 import { type Person, sendMetaEvent } from "./meta";
-import { evidencePurchase, evidenceWelcome } from "./evidence";
+import { evidenceConversion, evidencePurchase, evidenceWelcome } from "./evidence";
 import { claimWelcome, releaseWelcome, saveCustomer, saveOrder } from "./supabase";
 import { sendTikTokEvent } from "./tiktok";
 
@@ -123,8 +123,10 @@ export async function trackWhopPurchase(p: WhopPayment, market: Market, site: st
   const currency = market.trackCurrency;
   const id = `purchase_${p.id}`;
   const sourceUrl = `${site}/${market.id}/thanks`;
-  await Promise.all([
+  const [meta, tiktok] = await Promise.all([
     sendMetaEvent({ name: "Purchase", id, sourceUrl, person, pixel: { id: market.metaPixel, token: keys.metaToken }, customData: { value, currency, content_name: market.brand, content_type: "product", order_id: p.id } }),
     sendTikTokEvent({ name: "CompletePayment", id, sourceUrl, person, value, currency, contentName: market.brand, pixel: { id: market.tiktokPixel, token: keys.tiktokToken } }),
   ]);
+  await evidenceConversion(p, { meta, tiktok, market: market.id });
+  return { meta, tiktok };
 }

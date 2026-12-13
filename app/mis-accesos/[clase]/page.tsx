@@ -4,6 +4,7 @@ import { FileRow, Help, Progress, TopBar } from "@/components/Curso";
 import Icon from "@/components/Icon";
 import LessonDone from "@/components/LessonDone";
 import { loadBuyer } from "@/lib/buyer";
+import { evidenceForSession } from "@/lib/evidence";
 import { findLesson, LESSONS } from "@/lib/curso";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ export default async function Clase({ params }: { params: Promise<{ clase: strin
   const lesson = findLesson((await params).clase);
   if (!lesson) notFound();
   const { byName, done } = await loadBuyer();
+  await evidenceForSession("lesson_view", { lesson: lesson.slug, page: `/mis-accesos/${lesson.slug}` });
 
   const m = lesson.module;
   const siblings = LESSONS.filter((l) => l.module === m);

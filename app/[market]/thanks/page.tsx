@@ -5,6 +5,7 @@ import HtmlLang from "@/components/HtmlLang";
 import { requestMarket } from "@/lib/market-request";
 import { t } from "@/lib/markets";
 import { personFromRequest } from "@/lib/meta";
+import { evidenceCheckoutReturn } from "@/lib/evidence";
 import { getWhopPayment, recordWhopPayment, trackWhopPurchase, type WhopPayment } from "@/lib/whop";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,7 @@ export default async function Thanks({ params, searchParams }: {
   if (paid) {
     // Por si el aviso de Whop todavía no llegó: registra la compra y manda la bienvenida (una sola vez).
     await recordWhopPayment(payment, site).catch((err) => console.error("thanks: registrar compra", err));
+    await evidenceCheckoutReturn(payment, `/${m.id}/thanks`);
     const browser = await personFromRequest();
     await trackWhopPurchase(payment, m, site, browser).catch((err) => console.error("thanks: eventos", err));
   }

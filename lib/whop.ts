@@ -3,6 +3,7 @@ import { sendEmail } from "./brevo";
 import { marketWelcomeEmail } from "./emails-market";
 import { localize, MARKETS, type Market, type MarketId, serverKeys } from "./markets";
 import { type Person, sendMetaEvent } from "./meta";
+import { evidencePurchase, evidenceWelcome } from "./evidence";
 import { claimWelcome, releaseWelcome, saveCustomer, saveOrder } from "./supabase";
 import { sendTikTokEvent } from "./tiktok";
 
@@ -84,11 +85,13 @@ export async function recordWhopPayment(p: WhopPayment, site: string) {
     status: "paid",
     paid_at: p.paid_at || new Date().toISOString(),
   });
+  await evidencePurchase(p, site);
 
   if (!(await claimWelcome(p.id))) return { saved: true as const, market, welcome: "ya enviada" };
   try {
     const mail = marketWelcomeEmail(market, { site, email, firstName: first });
-    await sendEmail({ to: email, name: [first, last].filter(Boolean).join(" "), senderName: market.brand, ...mail });
+    const sent = await sendEmail({ to: email, name: [first, last].filter(Boolean).join(" "), senderName: market.brand, ...mail });
+    await evidenceWelcome(email, p.id, mail, sent.messageId);
     return { saved: true as const, market, welcome: "enviada" };
   } catch (err) {
     await releaseWelcome(p.id).catch(() => {});

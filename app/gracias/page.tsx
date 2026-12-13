@@ -8,6 +8,7 @@ import { personFromRequest, sendMetaEvent } from "@/lib/meta";
 import { recordPaidPayment } from "@/lib/orders";
 import { sendTikTokEvent } from "@/lib/tiktok";
 import { getWhopPayment, type WhopPayment } from "@/lib/whop";
+import { evidenceCheckoutReturn } from "@/lib/evidence";
 import { isHomePayment, recordHomeWhopPayment, trackHomeWhopPurchase } from "@/lib/whop-home";
 
 export const dynamic = "force-dynamic";
@@ -63,6 +64,7 @@ async function GraciasWhop({ id, site, status }: { id: string; site: string; sta
     // Por si el aviso de Whop todavía no llegó: registra la compra y manda la bienvenida (una sola vez).
     const url = site || "https://www.metodoatomico.lat";
     await recordHomeWhopPayment(payment, url).catch((err) => console.error("gracias: registrar compra", err));
+    await evidenceCheckoutReturn(payment, "/gracias");
     const browser = await personFromRequest();
     await trackHomeWhopPurchase(payment, url, browser).catch((err) => console.error("gracias: eventos", err));
   }

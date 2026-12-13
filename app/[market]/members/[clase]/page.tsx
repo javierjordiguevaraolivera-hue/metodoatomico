@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { evidenceForSession } from "@/lib/evidence";
 import { notFound } from "next/navigation";
 import { Progress } from "@/components/Curso";
 import Icon from "@/components/Icon";
@@ -32,6 +33,7 @@ export default async function Lesson({ params, searchParams }: P) {
   const d = t(m).members;
   const { byName, done } = await loadMarketBuyer(m);
 
+  await evidenceForSession("lesson_view", { lesson: lesson.slug, page: `/${m.id}/members/${lesson.slug}` });
   const mod = lesson.module;
   const siblings = LESSONS.filter((l) => l.module === mod);
   const prev = LESSONS[lesson.index - 1];

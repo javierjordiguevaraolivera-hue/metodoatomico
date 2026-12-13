@@ -49,6 +49,24 @@ alter table public.access_logins enable row level security;
 alter table public.lesson_progress enable row level security;
 revoke all on public.customers, public.orders, public.access_logins, public.lesson_progress from anon, authenticated;
 
+-- Evidencia para disputas y reembolsos (Whop, tarjetas): todo lo que prueba la compra y la entrega.
+-- kind: purchase · checkout_return · welcome_email · login · download · lesson_view · lesson_done · lesson_undone · whop_event
+create table if not exists public.evidence_log (
+  id          bigint generated always as identity primary key,
+  email       text not null,
+  payment_id  text,
+  kind        text not null,
+  ip          text,
+  user_agent  text,
+  country     text,
+  detail      jsonb not null default '{}'::jsonb,
+  dedup_key   text unique,                         -- evita duplicar lo que se registra una sola vez (ej. "purchase:pay_…")
+  created_at  timestamptz not null default now()
+);
+create index if not exists evidence_log_email_idx on public.evidence_log (email, created_at);
+alter table public.evidence_log enable row level security;
+revoke all on public.evidence_log from anon, authenticated;
+
 -- Archivos descargables: bucket privado (los links de descarga se firman y vencen en minutos).
 insert into storage.buckets (id, name, public)
 values ('descargas', 'descargas', false)

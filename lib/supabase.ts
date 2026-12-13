@@ -149,3 +149,23 @@ export async function setProgress(email: string, lesson: string, done: boolean) 
     await rest(`lesson_progress?email=eq.${encodeURIComponent(e)}&lesson=eq.${encodeURIComponent(lesson)}`, { method: "DELETE", prefer: "return=minimal" });
   }
 }
+
+// ---------- Evidencia para disputas (tabla evidence_log) ----------
+export type Evidence = {
+  email: string;
+  kind: string;
+  payment_id?: string | null;
+  ip?: string;
+  user_agent?: string;
+  country?: string;
+  detail?: Record<string, unknown>;
+  dedup_key?: string;
+};
+
+export async function saveEvidence(e: Evidence) {
+  await rest(e.dedup_key ? "evidence_log?on_conflict=dedup_key" : "evidence_log", {
+    method: "POST",
+    prefer: e.dedup_key ? "resolution=ignore-duplicates,return=minimal" : "return=minimal",
+    body: JSON.stringify({ ...e, email: normalizeEmail(e.email), detail: e.detail ?? {} }),
+  });
+}

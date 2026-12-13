@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getWhopPayment, recordWhopPayment, trackWhopPurchase, verifyWhopWebhook } from "@/lib/whop";
+import { evidence } from "@/lib/evidence";
 import { isHomePayment, recordHomeWhopPayment, trackHomeWhopPurchase } from "@/lib/whop-home";
 
 // Whop avisa aquí cada pago (evento payment.succeeded): página principal (metadata.market = "home"), /us e /india.
@@ -10,6 +11,15 @@ export async function POST(req: Request) {
 
   let event: { type?: string; data?: { id?: string } };
   try { event = JSON.parse(raw); } catch { return NextResponse.json({ ok: true }); }
+  // Reembolsos y disputas: se guardan tal cual en la evidencia (no se quita el acceso automáticamente).
+  if (event.type && /refund|dispute/i.test(event.type)) {
+    const d = (event.data ?? {}) as Record<string, unknown>;
+    const payment = (d.payment ?? {}) as Record<string, unknown>;
+    const email = String(d.customer_email ?? payment.customer_email ?? (d.user as Record<string, unknown> | undefined)?.email ?? "sin-correo");
+    await evidence({ email, kind: "whop_event", payment_id: String(d.payment_id ?? payment.id ?? d.id ?? ""), detail: { type: event.type, data: d } });
+    console.warn("webhook Whop:", event.type, d.id);
+    return NextResponse.json({ ok: true });
+  }
   if (event.type !== "payment.succeeded" || !event.data?.id) return NextResponse.json({ ok: true });
 
   try {

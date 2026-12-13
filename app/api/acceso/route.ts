@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
+import { evidence } from "@/lib/evidence";
 import { createSessionValue, SESSION_COOKIE, SESSION_HOURS } from "@/lib/session";
 import { findPaidOrder, logLogin, normalizeEmail } from "@/lib/supabase";
 
@@ -20,12 +21,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "no-encontrado" }, { status: 404 });
     }
     const h = await headers();
-    await logLogin({
+    const login = {
       email,
       ip: h.get("x-forwarded-for")?.split(",")[0].trim() || undefined,
       user_agent: h.get("user-agent")?.slice(0, 300) || undefined,
       country: h.get("x-vercel-ip-country") || undefined,
-    }).catch((err) => console.error("acceso: registrar ingreso", err));
+    };
+    await logLogin(login).catch((err) => console.error("acceso: registrar ingreso", err));
+    await evidence({ ...login, kind: "login", payment_id: order.payment_id, detail: { page: typeof body?.from === "string" ? body.from.slice(0, 60) : "/acceso" } });
 
     const { value } = createSessionValue(email);
     const res = NextResponse.json({ ok: true });

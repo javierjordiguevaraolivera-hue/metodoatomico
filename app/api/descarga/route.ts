@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { externalDownloads } from "@/lib/buyer";
+import { evidence, requestMeta } from "@/lib/evidence";
 import { currentSession } from "@/lib/session";
 import { findPaidOrder, listDownloads, signedDownloadUrl } from "@/lib/supabase";
 
@@ -12,6 +13,7 @@ export async function GET(req: Request) {
   const name = new URL(req.url).searchParams.get("f") ?? "";
   try {
     if (!(await findPaidOrder(session.email))) return NextResponse.redirect(new URL("/acceso", req.url), 303);
+    await evidence({ email: session.email, kind: "download", ...(await requestMeta()), detail: { file: name.slice(0, 200) } });
     // Archivo alojado fuera de Supabase (muy grande para el plan gratis): se redirige a su link.
     const external = externalDownloads()[name];
     if (external) return NextResponse.redirect(external, 303);

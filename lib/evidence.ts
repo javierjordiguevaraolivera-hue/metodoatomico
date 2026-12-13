@@ -6,9 +6,10 @@ import type { WhopPayment } from "./whop";
 // Evidencia para ganar disputas y reembolsos: compra, aceptación de términos, entrega del correo,
 // ingresos, descargas y clases vistas, con fecha, IP, navegador y país. Nunca rompe el flujo si falla.
 
-// Lo que se mostró al comprador junto al botón de pago (components/HomeWhopCheckout.tsx y WhopCheckout.tsx).
+// Aceptación en el checkout de Whop (components/WhopPanel.tsx): casilla obligatoria "Acepto todos los términos y condiciones"
+// y el aviso de Whop con los Términos del servicio y la Política de devoluciones de metodoatomico.lat.
 export const CONSENT_TEXT =
-  "Al comprar este producto digital acepto los Términos y condiciones y la Política de garantía y reembolsos.";
+  "Casilla obligatoria en el checkout de Whop: «Acepto todos los términos y condiciones.» · «Al comprar, aceptas las políticas de metodoatomico.lat: Términos del servicio, Política de privacidad y Política de devoluciones.»";
 
 const siteVersion = () => process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || "local";
 

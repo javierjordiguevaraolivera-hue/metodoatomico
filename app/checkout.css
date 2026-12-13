@@ -114,3 +114,34 @@
 .wc-frame { min-height: 120px; }
 .wc-msg { display: flex; align-items: center; gap: 10px; padding: 18px 0; color: #D2C9EE; font-size: 15px; line-height: 1.5; }
 .wc-fine { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 0; color: #9A8FC4; font-size: 13px; }
+
+/* Panel de Whop (components/WhopPanel.tsx): siempre montado para precargar el pago; se muestra al abrir. */
+.wp-overlay:not(.is-open){visibility:hidden;opacity:0;pointer-events:none}
+.wp-overlay:not(.is-open) .ck-panel{animation:none}
+.wp-head{align-items:center;margin-bottom:6px}
+.wp-head .ck-kicker{font-size:13px}
+.wc-body{position:relative}
+.wp-frame:not(.is-ready){position:absolute;left:0;right:0;top:0;visibility:hidden}
+.wp-frame.is-ready{animation:wpIn .35s ease-out}
+@keyframes wpIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wp-loader{display:flex;flex-direction:column;gap:16px;padding:6px 0 4px}
+.wp-bar{height:4px;border-radius:99px;background:#2A1C5A;overflow:hidden}
+.wp-bar span{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#119564,#2FD39B);animation:wpBar 1.4s ease-in-out infinite}
+@keyframes wpBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.wp-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.wp-steps li{display:flex;align-items:center;gap:10px;font-size:15px;color:#6F63A0;transition:color .25s}
+.wp-steps li.is-now{color:#F7F4FF;font-weight:600}
+.wp-steps li.is-done{color:#2FD39B}
+.wp-steps .ac-spin{width:16px;height:16px;border-width:2px;flex:none}
+.wp-steps svg{width:16px;height:16px;flex:none}
+.wp-dot{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid #35276A;box-sizing:border-box}
+.wp-skel{display:flex;flex-direction:column;gap:10px}
+.wp-skel i{display:block;height:46px;border-radius:14px;background:linear-gradient(90deg,#1A1040 0%,#261A55 50%,#1A1040 100%);background-size:200% 100%;animation:wpShine 1.3s linear infinite}
+.wp-skel i.wp-skel-tall{height:120px}
+.wp-skel i.wp-skel-btn{height:54px;background:linear-gradient(90deg,#0F5E42 0%,#13805A 50%,#0F5E42 100%);background-size:200% 100%}
+@keyframes wpShine{from{background-position:200% 0}to{background-position:-200% 0}}
+.wp-trust{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;font-size:13px;color:#AEA3D3}
+.wp-trust li{display:flex;align-items:center;gap:6px}
+.wp-trust svg{color:#2FD39B}
+.wp-error{flex-wrap:wrap}
+.wp-retry{background:#119564;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}

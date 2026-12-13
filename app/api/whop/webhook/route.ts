@@ -29,11 +29,14 @@ export async function POST(req: Request) {
       const h = await recordHomeWhopPayment(p, site);
       if (h.saved) await trackHomeWhopPurchase(p, site);
       else console.warn("webhook Whop (home): pago sin registrar", p.id, p.status);
+      // Pagado pero sin correo (a la llave de la API le falta el permiso member:email:read): 500 para que Whop reintente.
+      if (!h.saved && p.status === "paid") return NextResponse.json({ ok: false, error: "pago sin correo" }, { status: 500 });
       return NextResponse.json({ ok: true });
     }
     const r = await recordWhopPayment(p, site);
     if (r.saved && r.market) await trackWhopPurchase(p, r.market, site);
     else console.warn("webhook Whop: pago sin registrar", p.id, p.status, r.market?.id ?? "sin mercado");
+    if (!r.saved && r.market && p.status === "paid") return NextResponse.json({ ok: false, error: "pago sin correo" }, { status: 500 });
   } catch (err) {
     // Sin 2xx, Whop reintenta el aviso.
     console.error("webhook Whop", err);

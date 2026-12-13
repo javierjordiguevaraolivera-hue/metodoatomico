@@ -118,8 +118,13 @@
 /* Panel de Whop (components/WhopPanel.tsx): siempre montado para precargar el pago; se muestra al abrir. */
 .wp-overlay:not(.is-open){visibility:hidden;opacity:0;pointer-events:none}
 .wp-overlay:not(.is-open) .ck-panel{animation:none}
-.wp-head{align-items:center;margin-bottom:6px}
-.wp-head .ck-kicker{font-size:13px}
+/* El encabezado va encima del espacio vacío que Whop deja arriba del precio: todo sube ~70px. */
+.ck-panel.wc-panel{position:relative}
+.wp-head{position:absolute;top:12px;left:16px;right:12px;z-index:2;align-items:center;margin:0}
+.wp-head .ck-kicker{font-size:12px}
+.wp-head .ck-x{width:38px;height:38px;font-size:17px}
+.wp-overlay .wc-body{padding-top:14px}
+@media (min-width:700px){.wp-head{top:18px;left:24px;right:18px}}
 .wc-body{position:relative}
 .wp-frame:not(.is-ready){position:absolute;left:0;right:0;top:0;visibility:hidden}
 .wp-frame.is-ready{animation:wpIn .35s ease-out}
@@ -145,3 +150,4 @@
 .wp-trust svg{color:#2FD39B}
 .wp-error{flex-wrap:wrap}
 .wp-retry{background:#119564;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+.wp-overlay .wp-loader,.wp-overlay .wc-msg{margin-top:40px}

@@ -33,21 +33,21 @@ export function loadScript() {
 type Lang = "es" | "en" | "hi";
 const TEXT: Record<Lang, { secure: string; close: string; steps: string[]; trust: string[]; failed: string; retry: string; soon: string }> = {
   es: {
-    secure: "Pago seguro", close: "Cerrar",
+    secure: "Pago seguro · Pago único", close: "Cerrar",
     steps: ["Conectando con el procesador de pagos", "Cifrando tu conexión", "Preparando tu acceso"],
     trust: ["Conexión cifrada", "Garantía de 7 días", "Acceso inmediato"],
     failed: "No pudimos cargar el pago. Revisa tu conexión.", retry: "Reintentar",
     soon: "El pago se está configurando. Intenta de nuevo en unos minutos.",
   },
   en: {
-    secure: "Secure checkout", close: "Close",
+    secure: "Secure checkout · One-time payment", close: "Close",
     steps: ["Connecting to the payment processor", "Encrypting your connection", "Preparing your access"],
     trust: ["Encrypted connection", "7-day guarantee", "Instant access"],
     failed: "We couldn't load the checkout. Check your connection.", retry: "Try again",
     soon: "Checkout is being set up. Please try again in a few minutes.",
   },
   hi: {
-    secure: "Secure checkout", close: "बंद करें",
+    secure: "Secure checkout · एक बार payment", close: "बंद करें",
     steps: ["Payment processor से जुड़ रहे हैं", "आपका connection encrypt हो रहा है", "आपका access तैयार हो रहा है"],
     trust: ["Encrypted connection", "7 दिन की guarantee", "तुरंत access"],
     failed: "Checkout load नहीं हो पाया। अपना internet check करें।", retry: "फिर कोशिश करें",

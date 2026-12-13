@@ -16,6 +16,8 @@ export const WHOP_APPEARANCE = {
     "whop-CheckoutSellerLogo": { display: "none" },
     "whop-CheckoutDetailsToggle": { display: "none" },
     "whop-CheckoutCompanyPurchase": { display: "none" },
+    // "Pago único." ya va en nuestro encabezado (WhopPanel).
+    "whop-CheckoutPriceContext": { display: "none" },
     "whop-PaymentMethods": { backgroundColor: "#160E33", borderColor: "#35276A" },
     "whop-EmailInput": field,
     "whop-PaymentFieldInput": field,

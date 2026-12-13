@@ -169,3 +169,20 @@ export async function saveEvidence(e: Evidence) {
     body: JSON.stringify({ ...e, email: normalizeEmail(e.email), detail: e.detail ?? {} }),
   });
 }
+
+// ---------- Recordatorio a quien compró y no entró (app/api/cron/recordatorio) ----------
+export async function paidOrdersBetween(fromIso: string, toIso: string) {
+  return rest<Pick<Order, "payment_id" | "email" | "order_id" | "paid_at">[]>(
+    `orders?status=eq.paid&paid_at=gte.${encodeURIComponent(fromIso)}&paid_at=lte.${encodeURIComponent(toIso)}&select=payment_id,email,order_id,paid_at&order=paid_at.asc`,
+  );
+}
+
+export async function hasLoggedIn(email: string) {
+  const rows = await rest<unknown[]>(`access_logins?email=eq.${encodeURIComponent(normalizeEmail(email))}&select=id&limit=1`);
+  return rows.length > 0;
+}
+
+export async function findEvidence(dedupKey: string) {
+  const rows = await rest<{ detail: Record<string, unknown> }[]>(`evidence_log?dedup_key=eq.${encodeURIComponent(dedupKey)}&select=detail&limit=1`);
+  return rows[0] ?? null;
+}

@@ -50,7 +50,7 @@ alter table public.lesson_progress enable row level security;
 revoke all on public.customers, public.orders, public.access_logins, public.lesson_progress from anon, authenticated;
 
 -- Evidencia para disputas y reembolsos (Whop, tarjetas): todo lo que prueba la compra y la entrega.
--- kind: purchase · checkout_return · welcome_email · login · download · lesson_view · lesson_done · lesson_undone · whop_event
+-- kind: purchase · checkout_return · welcome_email · reminder_email · login · download · lesson_view · lesson_done · lesson_undone · whop_event
 create table if not exists public.evidence_log (
   id          bigint generated always as identity primary key,
   email       text not null,

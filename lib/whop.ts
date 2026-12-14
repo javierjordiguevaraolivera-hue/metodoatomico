@@ -20,8 +20,9 @@ export type WhopPayment = {
   total: Money;
   usd_total: Money;
   customer_email: string | null;
+  customer_phone?: string | null;
   user: { name: string | null } | null;
-  billing_address: { name: string | null; country: string | null } | null;
+  billing_address: { name: string | null; country: string | null; city?: string | null; state?: string | null; postal_code?: string | null } | null;
   variant_id: string | null;
   metadata: Record<string, string> | null;
   ip_address: string | null;
@@ -115,7 +116,11 @@ export async function trackWhopPurchase(p: WhopPayment, market: Market, site: st
     email: p.customer_email || undefined,
     firstName: first,
     lastName: last,
+    phone: p.customer_phone || undefined,
     country: p.billing_address?.country || browser?.country,
+    city: p.billing_address?.city || browser?.city,
+    region: p.billing_address?.state || browser?.region,
+    zip: p.billing_address?.postal_code || browser?.zip,
     externalId: md.vid || browser?.externalId,
   };
   // Fijo en USD (25 en /us, 15 en /india) aunque el comprador pague en rupias u otra moneda.

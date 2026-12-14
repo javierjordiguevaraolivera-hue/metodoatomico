@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { TIKTOK_PIXEL_ID } from "./config";
-import type { Person } from "./meta";
+import { type Person, phoneDigits } from "./meta";
 
 // Events API de TikTok. Lleva el mismo event_id que ttq.track en el navegador, así TikTok lo cuenta una vez.
 const sha256 = (v?: string) => (v ? crypto.createHash("sha256").update(v.trim().toLowerCase()).digest("hex") : undefined);
@@ -30,6 +30,7 @@ export async function sendTikTokEvent(e: {
       event_id: e.id,
       user: {
         email: sha256(p.email),
+        phone: sha256(phoneDigits(p.phone) ? `+${phoneDigits(p.phone)}` : undefined),
         external_id: sha256(p.externalId),
         ttclid: p.ttclid,
         ttp: p.ttp,

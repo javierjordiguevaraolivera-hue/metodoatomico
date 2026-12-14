@@ -68,7 +68,11 @@ export async function trackHomeWhopPurchase(p: WhopPayment, site: string, browse
     email: p.customer_email || undefined,
     firstName: first,
     lastName: last,
+    phone: p.customer_phone || undefined,
     country: p.billing_address?.country || browser?.country,
+    city: p.billing_address?.city || browser?.city,
+    region: p.billing_address?.state || browser?.region,
+    zip: p.billing_address?.postal_code || browser?.zip,
     externalId: md.vid || browser?.externalId,
   };
   const id = `purchase_${p.id}`;

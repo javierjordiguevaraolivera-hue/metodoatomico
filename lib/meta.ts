@@ -8,6 +8,8 @@ const GRAPH_VERSION = process.env.META_GRAPH_VERSION || "v23.0";
 
 export type Person = {
   email?: string;
+  /** Con código de país (Whop lo da en formato internacional, ej. +57…). */
+  phone?: string;
   firstName?: string;
   lastName?: string;
   country?: string;
@@ -32,6 +34,11 @@ const clean = (v: string | undefined, squash = false) => {
   return s || undefined;
 };
 const hashed = (v: string | undefined) => (v ? [sha256(v)] : undefined);
+/** Teléfono solo con dígitos y código de país (lo que piden Meta y TikTok). */
+export const phoneDigits = (v?: string) => {
+  const d = v?.replace(/\D/g, "").replace(/^00/, "");
+  return d && d.length >= 8 ? d : undefined;
+};
 
 // Lo que se sabe del visitante a partir de la petición: IP, navegador, cookies del píxel y ubicación de Vercel.
 export async function personFromRequest(sourceUrl?: string): Promise<Person> {
@@ -82,6 +89,7 @@ export async function sendMetaEvent(e: {
   const p = e.person;
   const user_data = {
     em: hashed(clean(p.email)),
+    ph: hashed(phoneDigits(p.phone)),
     fn: hashed(clean(p.firstName)),
     ln: hashed(clean(p.lastName)),
     ct: hashed(clean(p.city, true)),

@@ -17,7 +17,7 @@ declare global {
 }
 
 // Con límite de tiempo: si la descarga se cuelga (4G débil, red que filtra), no se queda cargando para siempre.
-const SCRIPT_TIMEOUT = 15000;
+const SCRIPT_TIMEOUT = 12000;
 let scriptPromise: Promise<void> | null = null;
 export function loadScript() {
   if (window.WhopElements) return Promise.resolve();
@@ -129,15 +129,21 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, on
       .catch((e: Error) => { started.current = false; setState("error"); reportIssue(e?.message || "error", plan, performance.now() - t0.current); });
   }, [plan, returnPath, lang]);
 
-  // Precarga: cuando el navegador queda libre (sin frenar la carga de la página) o al primer toque en un botón de compra.
+  // Precarga lo antes posible: 1 s después de que carga la página, o antes si la persona hace scroll o toca la pantalla.
+  // Así, cuando tocan "Comprar", el formulario ya está listo.
   useEffect(() => {
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: object) => number };
-    const t = setTimeout(() => (w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 3000 }) : start()), 2500);
-    const onDown = (e: PointerEvent) => {
-      if ((e.target as Element | null)?.closest?.('[data-checkout],[data-action="buyFromVideo"],a[href="#precio"]')) start();
+    const go = () => start();
+    const t = setTimeout(go, 1000);
+    const opts = { capture: true, passive: true, once: true } as const;
+    window.addEventListener("pointerdown", go, opts);
+    window.addEventListener("touchstart", go, opts);
+    window.addEventListener("scroll", go, opts);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("pointerdown", go, opts);
+      window.removeEventListener("touchstart", go, opts);
+      window.removeEventListener("scroll", go, opts);
     };
-    document.addEventListener("pointerdown", onDown, true);
-    return () => { clearTimeout(t); document.removeEventListener("pointerdown", onDown, true); };
   }, [start]);
 
   // Los botones de compra de la landing disparan "ma:checkout".
@@ -166,10 +172,10 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, on
     return () => window.removeEventListener("blur", onBlur);
   }, []);
 
-  // Si con el panel abierto no carga en 8 s, se ofrece pagar en la página de Whop (el webhook la reconoce por el plan).
+  // Si con el panel abierto no carga en 5 s, se ofrece pagar en la página de Whop (el webhook la reconoce por el plan).
   useEffect(() => {
     if (!open || state === "ready") { setSlow(false); return; }
-    const id = setTimeout(() => { setSlow(true); reportIssue("slow", plan, performance.now() - t0.current); }, 8000);
+    const id = setTimeout(() => { setSlow(true); reportIssue("slow", plan, performance.now() - t0.current); }, 5000);
     return () => clearTimeout(id);
   }, [open, state, plan]);
 

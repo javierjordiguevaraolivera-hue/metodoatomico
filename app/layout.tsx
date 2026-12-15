@@ -26,6 +26,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* Checkout de Whop: conexiones abiertas desde el inicio para que el pago cargue rápido en celular. */}
+        <link rel="preconnect" href="https://cdn.whop.com" />
+        <link rel="preconnect" href="https://cdn.whop.com" crossOrigin="" />
+        <link rel="preconnect" href="https://api.whop.com" crossOrigin="" />
+        <link rel="dns-prefetch" href="https://t.whop.tw" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
       </head>

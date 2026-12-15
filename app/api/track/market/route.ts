@@ -5,7 +5,7 @@ import { sendTikTokEvent } from "@/lib/tiktok";
 
 // Copia en las APIs de Meta y TikTok de los eventos del navegador en /us e /india, con el píxel de cada mercado.
 // La página principal usa /api/track (sin cambios).
-const ALLOWED = new Set(["PageView", "ViewContent", "InitiateCheckout"]);
+const ALLOWED = new Set(["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "AddPaymentInfo"]);
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);

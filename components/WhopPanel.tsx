@@ -55,12 +55,13 @@ const TEXT: Record<Lang, { secure: string; close: string; steps: string[]; trust
   },
 };
 
-export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, className }: {
+export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, onPaymentInfo, className }: {
   plan: string;
   lang: Lang;
   returnPath: string;               // "/gracias", "/us/thanks"…
   metadata: () => Record<string, string>;
-  onOpen: () => void;               // píxeles: InitiateCheckout
+  onOpen: () => void;               // píxeles: AddToCart (1 vez por visita) + InitiateCheckout
+  onPaymentInfo?: () => void;       // píxeles: AddPaymentInfo, la primera vez que tocan el formulario de Whop
   className?: string;
 }) {
   const tx = TEXT[lang] ?? TEXT.es;
@@ -74,6 +75,10 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, cl
   onOpenRef.current = onOpen;
   const metaRef = useRef(metadata);
   metaRef.current = metadata;
+  const payInfoRef = useRef(onPaymentInfo);
+  payInfoRef.current = onPaymentInfo;
+  const openRef = useRef(false);
+  openRef.current = open;
 
   // Monta el checkout (una sola vez por visita). Se puede llamar antes de abrir: queda listo escondido.
   const start = useCallback(() => {
@@ -122,6 +127,20 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, cl
     window.addEventListener("ma:checkout", onBuy);
     return () => window.removeEventListener("ma:checkout", onBuy);
   }, [start]);
+
+  // AddPaymentInfo: Whop no avisa cuando escriben (su formulario vive en un iframe y solo avisa al completar el pago).
+  // Lo más cercano: la primera vez que el foco entra al formulario (tocan el correo o la tarjeta) con el panel abierto.
+  useEffect(() => {
+    let sent = false;
+    const onBlur = () => setTimeout(() => {
+      const el = document.activeElement;
+      if (sent || !openRef.current || el?.tagName !== "IFRAME" || !box.current?.contains(el)) return;
+      sent = true;
+      payInfoRef.current?.();
+    }, 0);
+    window.addEventListener("blur", onBlur);
+    return () => window.removeEventListener("blur", onBlur);
+  }, []);
 
   // Pasos del loader mientras carga (solo con el panel abierto).
   useEffect(() => {

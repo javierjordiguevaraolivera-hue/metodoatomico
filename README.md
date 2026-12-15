@@ -20,7 +20,9 @@ Landing de **Método Atómico** en Next.js para Vercel (www.metodoatomico.lat). 
 |---|---|---|---|---|
 | Entran a la página | PageView | PageView | page | — |
 | Primer scroll (300 px) | ViewContent | ViewContent | ViewContent | ViewContent |
-| Clic en comprar | InitiateCheckout | InitiateCheckout | InitiateCheckout | InitiateCheckout |
+| Clic en comprar (1.ª vez en la visita) | AddToCart | AddToCart | AddToCart | AddToCart |
+| Clic en comprar (cada vez) | InitiateCheckout | InitiateCheckout | InitiateCheckout | InitiateCheckout |
+| Tocan el formulario de Whop (1.ª vez) | AddPaymentInfo | AddPaymentInfo | AddPaymentInfo | AddPaymentInfo |
 | Pago confirmado | Purchase (en /gracias) | Purchase (/gracias + webhook) | CompletePayment (en /gracias) | CompletePayment (/gracias + webhook) |
 
 Cada evento lleva el mismo `event_id` en el píxel y en la API (Meta y TikTok), así cada plataforma lo cuenta una vez. A TikTok no se manda PageView por API porque `ttq.page()` no acepta `event_id`. La CAPI agrega IP, navegador, `_fbp`/`_fbc`, `external_id` y la ubicación que da Vercel (ciudad, región, código postal, país). En Purchase también van el correo y el nombre del comprador.

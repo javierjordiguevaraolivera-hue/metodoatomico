@@ -22,7 +22,7 @@ export function startMarketPixels(m: Market, userData: Record<string, string | u
   send(m, "PageView", id, {});
 }
 
-export function trackMarket(m: Market, name: "ViewContent" | "InitiateCheckout") {
+export function trackMarket(m: Market, name: "ViewContent" | "AddToCart" | "InitiateCheckout" | "AddPaymentInfo") {
   const data = { content_name: m.brand, content_type: "product", value: m.trackValue, currency: m.trackCurrency };
   const id = newEventId(name.toLowerCase());
   window.fbq?.("track", name, data, { eventID: id });

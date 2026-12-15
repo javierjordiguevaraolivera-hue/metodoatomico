@@ -5,7 +5,7 @@ import { sendTikTokEvent } from "@/lib/tiktok";
 
 // Copia en la CAPI de los eventos que el navegador manda al píxel.
 // Purchase no entra por aquí: lo dispara el servidor solo cuando dLocal Go confirma el pago.
-const ALLOWED = new Set(["PageView", "ViewContent", "InitiateCheckout", "AddPaymentInfo"]);
+const ALLOWED = new Set(["PageView", "ViewContent", "AddToCart", "InitiateCheckout", "AddPaymentInfo"]);
 const text = (v: unknown, max = 200) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 
 export async function POST(req: Request) {

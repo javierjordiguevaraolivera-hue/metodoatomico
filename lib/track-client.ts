@@ -64,7 +64,7 @@ export function loadTikTokPixel(pixelId: string, userData: { email?: string; ext
 }
 
 // Nombres de TikTok para los mismos eventos de Meta.
-const TIKTOK_NAMES: Record<string, string> = { ViewContent: "ViewContent", InitiateCheckout: "InitiateCheckout", AddPaymentInfo: "AddPaymentInfo", Purchase: "CompletePayment" };
+const TIKTOK_NAMES: Record<string, string> = { ViewContent: "ViewContent", AddToCart: "AddToCart", InitiateCheckout: "InitiateCheckout", AddPaymentInfo: "AddPaymentInfo", Purchase: "CompletePayment" };
 
 // País que detectó Vercel por la IP (proxy.ts lo deja en la cookie ma_country).
 export function geoCountryCode() {
@@ -100,7 +100,7 @@ export function trackPageView() {
 }
 
 // Purchase no se manda desde aquí: lo envía el servidor al confirmar el pago.
-export function track(name: "ViewContent" | "InitiateCheckout" | "AddPaymentInfo", customData: Record<string, unknown> = {}, buyer?: Buyer) {
+export function track(name: "ViewContent" | "AddToCart" | "InitiateCheckout" | "AddPaymentInfo", customData: Record<string, unknown> = {}, buyer?: Buyer) {
   const id = newEventId(name.toLowerCase());
   window.fbq?.("track", name, customData, { eventID: id });
   trackTikTok(name, customData, id);

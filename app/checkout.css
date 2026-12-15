@@ -151,3 +151,6 @@
 .wp-error{flex-wrap:wrap}
 .wp-retry{background:#119564;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
 .wp-overlay .wp-loader,.wp-overlay .wc-msg{margin-top:40px}
+.wp-fallback{margin:14px 0 4px;padding:14px;border:1px solid rgba(174,163,211,.35);border-radius:14px;text-align:center;font-size:14px;color:#D9D2F2}
+.wp-fallback p{margin:0 0 10px}
+.wp-hosted{display:inline-block;background:#119564;color:#fff;border-radius:12px;padding:12px 18px;font-weight:800;text-decoration:none}

@@ -16,28 +16,40 @@ declare global {
   interface Window { WhopElements?: (o?: Record<string, unknown>) => { checkout: { create: (o: Record<string, unknown>) => Handle } } }
 }
 
+// Con límite de tiempo: si la descarga se cuelga (4G débil, red que filtra), no se queda cargando para siempre.
+const SCRIPT_TIMEOUT = 15000;
 let scriptPromise: Promise<void> | null = null;
 export function loadScript() {
   if (window.WhopElements) return Promise.resolve();
   if (!scriptPromise) {
     scriptPromise = new Promise((res, rej) => {
       const s = document.createElement("script");
+      const fail = (why: string) => { clearTimeout(t); scriptPromise = null; s.remove(); rej(new Error(why)); };
+      const t = setTimeout(() => fail("timeout"), SCRIPT_TIMEOUT);
       s.src = SCRIPT; s.async = true; s.setAttribute("data-whop-elements", "");
-      s.onload = () => res(); s.onerror = () => { scriptPromise = null; rej(new Error("whop")); };
+      s.onload = () => { clearTimeout(t); res(); }; s.onerror = () => fail("script");
       document.head.appendChild(s);
     });
   }
   return scriptPromise;
 }
 
+// Avisa al servidor (logs de Vercel) cuando el checkout falla o tarda, para medir cuántos compradores lo sufren.
+function reportIssue(kind: string, plan: string, ms: number) {
+  try {
+    navigator.sendBeacon?.("/api/checkout-issue", JSON.stringify({ kind, plan, ms: Math.round(ms), online: navigator.onLine }));
+  } catch {}
+}
+
 type Lang = "es" | "en" | "hi";
-const TEXT: Record<Lang, { secure: string; close: string; steps: string[]; trust: string[]; failed: string; retry: string; soon: string }> = {
+const TEXT: Record<Lang, { secure: string; close: string; steps: string[]; trust: string[]; failed: string; retry: string; soon: string; slow: string; hosted: string }> = {
   es: {
     secure: "Pago seguro · Pago único", close: "Cerrar",
     steps: ["Conectando con el procesador de pagos", "Cifrando tu conexión", "Preparando tu acceso"],
     trust: ["Conexión cifrada", "Garantía de 7 días", "Acceso inmediato"],
     failed: "No pudimos cargar el pago. Revisa tu conexión.", retry: "Reintentar",
     soon: "El pago se está configurando. Intenta de nuevo en unos minutos.",
+    slow: "¿Está tardando? Paga directo en la página segura de Whop:", hosted: "Pagar en la página de Whop",
   },
   en: {
     secure: "Secure checkout · One-time payment", close: "Close",
@@ -45,6 +57,7 @@ const TEXT: Record<Lang, { secure: string; close: string; steps: string[]; trust
     trust: ["Encrypted connection", "7-day guarantee", "Instant access"],
     failed: "We couldn't load the checkout. Check your connection.", retry: "Try again",
     soon: "Checkout is being set up. Please try again in a few minutes.",
+    slow: "Taking too long? Pay directly on Whop's secure page:", hosted: "Pay on Whop's page",
   },
   hi: {
     secure: "Secure checkout · एक बार payment", close: "बंद करें",
@@ -52,6 +65,7 @@ const TEXT: Record<Lang, { secure: string; close: string; steps: string[]; trust
     trust: ["Encrypted connection", "7 दिन की guarantee", "तुरंत access"],
     failed: "Checkout load नहीं हो पाया। अपना internet check करें।", retry: "फिर कोशिश करें",
     soon: "Checkout अभी set up हो रहा है। कुछ मिनट बाद फिर कोशिश करें।",
+    slow: "ज़्यादा समय लग रहा है? Whop के secure page पर सीधे pay करें:", hosted: "Whop page पर pay करें",
   },
 };
 
@@ -68,6 +82,10 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, on
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [step, setStep] = useState(0);
+  const [slow, setSlow] = useState(false);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const t0 = useRef(0);
   const box = useRef<HTMLDivElement>(null);
   const handle = useRef<Handle | null>(null);
   const started = useRef(false);
@@ -85,6 +103,7 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, on
     if (started.current || !plan) return;
     started.current = true;
     setState("loading");
+    t0.current = performance.now();
     loadScript()
       .then(() => {
         if (!box.current || !window.WhopElements) throw new Error("whop");
@@ -107,7 +126,7 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, on
         // Por si Whop no avisa que terminó de cargar.
         setTimeout(() => setState((s) => (s === "loading" ? "ready" : s)), 6000);
       })
-      .catch(() => { started.current = false; setState("error"); });
+      .catch((e: Error) => { started.current = false; setState("error"); reportIssue(e?.message || "error", plan, performance.now() - t0.current); });
   }, [plan, returnPath, lang]);
 
   // Precarga: cuando el navegador queda libre (sin frenar la carga de la página) o al primer toque en un botón de compra.
@@ -123,7 +142,12 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, on
 
   // Los botones de compra de la landing disparan "ma:checkout".
   useEffect(() => {
-    const onBuy = () => { setOpen(true); start(); onOpenRef.current(); };
+    const onBuy = () => {
+      setOpen(true);
+      // Si antes falló, al volver a abrir se intenta de nuevo (antes se quedaba igual).
+      if (stateRef.current === "error") retryRef.current(); else start();
+      onOpenRef.current();
+    };
     window.addEventListener("ma:checkout", onBuy);
     return () => window.removeEventListener("ma:checkout", onBuy);
   }, [start]);
@@ -141,6 +165,13 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, on
     window.addEventListener("blur", onBlur);
     return () => window.removeEventListener("blur", onBlur);
   }, []);
+
+  // Si con el panel abierto no carga en 8 s, se ofrece pagar en la página de Whop (el webhook la reconoce por el plan).
+  useEffect(() => {
+    if (!open || state === "ready") { setSlow(false); return; }
+    const id = setTimeout(() => { setSlow(true); reportIssue("slow", plan, performance.now() - t0.current); }, 8000);
+    return () => clearTimeout(id);
+  }, [open, state, plan]);
 
   // Pasos del loader mientras carga (solo con el panel abierto).
   useEffect(() => {
@@ -160,7 +191,10 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, on
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
   }, [open, close]);
 
-  const retry = () => { try { handle.current?.destroy(); } catch {} handle.current = null; if (box.current) box.current.innerHTML = ""; start(); };
+  const retry = () => { try { handle.current?.destroy(); } catch {} handle.current = null; if (box.current) box.current.innerHTML = ""; started.current = false; start(); };
+  const retryRef = useRef(retry);
+  retryRef.current = retry;
+  const hostedUrl = `https://whop.com/checkout/${plan}/`;
   const ready = state === "ready";
 
   // El panel siempre está en la página (escondido mientras no se abre) para que el formulario de Whop se precargue.
@@ -195,6 +229,12 @@ export default function WhopPanel({ plan, lang, returnPath, metadata, onOpen, on
           )}
           {state === "error" && (
             <div className="wc-msg wp-error">{tx.failed} <button type="button" className="wp-retry" onClick={retry}>{tx.retry}</button></div>
+          )}
+          {plan && (slow || state === "error") && (
+            <div className="wp-fallback">
+              <p>{tx.slow}</p>
+              <a className="wp-hosted" href={hostedUrl} onClick={() => reportIssue("hosted_click", plan, performance.now() - t0.current)}>{tx.hosted} →</a>
+            </div>
           )}
           <div ref={box} className={`wc-frame wp-frame${ready ? " is-ready" : ""}`} />
         </div>
